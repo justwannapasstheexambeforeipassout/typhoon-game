@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藤原效應｜雙颱互動實驗室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#132f44;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:1150px;margin:auto;padding:30px 22px}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,40px);letter-spacing:1px}h2{font-size:20px}header{margin-bottom:22px}header p,small,details{color:#51697a}header b{font-size:14px;letter-spacing:3px;color:#007570}button,input{cursor:pointer;accent-color:#00877f}button{font:inherit;font-weight:600;color:inherit;border:1px solid #d4e1e7;border-radius:10px;background:white;padding:7px 14px}button:hover{border-color:#00867d;background:#edfafa}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3999ff;outline-offset:3px}
+.lab{display:grid;grid-template-columns:330px 1fr;gap:18px}.card{background:white;border:1px solid #dde6eb;border-radius:20px;box-shadow:0 5px 16px #16395406;overflow:hidden}aside,article{padding:22px}.row,label,.ends{display:flex;align-items:center;justify-content:space-between;gap:6px}.ends{font-size:13px;color:#586f7e}label{font-weight:650;margin-top:18px}output{font-size:15px;font-weight:bold;color:#006d68;background:#e5f7f4;padding:2px 9px;border-radius:8px;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:8px 0 0;height:22px}.tip{background:#edf7f7;padding:14px;border-radius:12px;font-size:15px;margin-top:20px}.tip b{color:#006e6b}.tip p{margin-top:4px}details{font-size:14px;margin-top:14px}summary{cursor:pointer;font-weight:bold}details p{margin:8px 0}a{color:#006a74}
+.sky{background:radial-gradient(ellipse at 45% 50%,#174461,#0b233c 75%);color:white;display:flex;flex-direction:column;border:none}.top{padding:16px 20px 0}.top button{background:#ffffff10;color:white;border-color:#ffffff50;font-size:14px}.top button:hover{background:#ffffff26}.top b{font-size:15px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#53ead6;margin-right:8px}.stage{flex:1;position:relative;min-height:345px}canvas{position:absolute;width:100%;height:100%}.legend{text-align:center;color:#cfdeea;font-size:14px;padding:0 8px 13px}.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ffffff26;background:#061a3055}.stat{padding:13px 22px 18px;font-size:15px}.stat+.stat{border-left:1px solid #ffffff26}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.bar{height:6px;background:#ffffff25;border-radius:5px;margin-top:7px}.bar div{height:100%;background:currentColor;border-radius:5px}.quiz{margin:26px 0 14px;flex-wrap:wrap}.quiz span{font-size:15px;color:#006c67;font-weight:bold}.questions{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article b{font-size:14px;color:#007972}h3{font-size:17px;margin:7px 0 12px;min-height:3.2em}article button{display:block;width:100%;text-align:left;font-weight:500;margin-top:8px;font-size:15px}article p{font-size:15px;margin-top:10px}.ok{color:#006656;background:#ddf8ec;border-color:#28a481}.bad{color:#9e3426;background:#fff1ed;border-color:#d98072}#result{text-align:center;color:#006c67;font-weight:bold;margin:16px}
+@media(max-width:850px){.lab,.questions{grid-template-columns:1fr}h3{min-height:0}main{padding:18px 12px}.stat{padding:12px;font-size:13px}.stat strong{font-size:18px}.top{padding:14px 12px 0}.legend{font-size:12px}.stage{min-height:320px}aside,article{padding:17px}.quiz h2{font-size:18px}.quiz button{font-size:14px;padding:6px 9px}}
+</style>
+<main>
+<header><b>◎　氣象實驗室</b><h1>藤原效應</h1><p>兩個颱風靠近時，彼此的氣流會帶動對方。試著改變大小與距離，看看誰走得比較快？</p></header>
+<div class="lab">
+<aside class="card"><div class="row"><h2>實驗設定</h2><button id="reset">↺ 重設</button></div>
+<label for="size">颱風 A 的大小<output id="so"></output></label>
+<input id="size" type="range" min="50" max="180" step="5" value="150">
+<div class="ends"><span>較小（0.5 倍）</span><span>較大（1.8 倍）</span></div>
+<small>以颱風 B 的半徑為 1 倍。</small>
+<label for="dist">雙颱中心距離<output id="do"></output></label>
+<input id="dist" type="range" min="400" max="1200" step="20" value="800">
+<div class="ends"><span>近（400 公里）</span><span>遠（1,200 公里）</span></div>
+<div class="tip"><b>觀察任務</b><p>把 A 調到 1 倍，再慢慢拉近雙颱。兩支速度箭頭有什麼變化？</p><p id="note" aria-live="polite"></p></div>
+<details><summary>這個模型怎麼看？</summary><p>北半球的雙颱可繞共同中心逆時針移動。虛線表示繞行路徑，亮色尾跡表示最近走過的路。</p><p>這裡假設兩颱特徵風速相同，環流量與半徑成正比。中心移速與對方的環流量成正比，與兩中心距離成反比。兩颱等大且相距 800 公里時，移速指數均為 1。</p><p>大小不等於強度。圖示大小與距離未按同一比例繪製。模型忽略環境氣流、合併與強度變化，只示範互繞，不能作為颱風預報。</p><a href="https://www.hko.gov.hk/tc/education/tropical-cyclone/classification-naming-characteristics/00160-what-is-fujiwhara-effect.html" target="_blank" rel="noopener">延伸閱讀｜香港天文台 ↗</a></details>
+</aside>
+<section class="card sky"><div class="row top"><b><i class="dot"></i>北半球・俯視圖</b><button id="play">Ⅱ　暫停</button></div>
+<div class="stage"><canvas id="view" role="img" aria-label="雙颱繞白色十字逆時針移動，箭頭代表中心移動方向與相對快慢"></canvas></div>
+<div class="legend">⊕ 共同旋轉中心　　➜ 中心移速（箭頭越長越快）</div>
+<div class="stats" id="stats"></div></section></div>
+<div class="row quiz"><h2>隨堂挑戰</h2><span id="score" aria-live="polite"></span><button id="retry">重新作答</button></div>
+<div class="questions" id="qs"></div><p id="result" role="status"></p>
+</main>
+<script>
+const $=s=>document.getElementById(s),c=$('view'),g=c.getContext('2d'),tau=2*Math.PI,colors=['#59ebdc','#ffbd74'];
+let a,d,v,theta=.31,time=0,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,w,h;
+$('stats').innerHTML=colors.map((x,i)=>'<div class="stat" style="color:'+x+'"><div class="row"><b>颱風 '+('AB'[i])+' 移速指數</b><strong id="v'+i+'"></strong></div><div class="bar"><div id="b'+i+'"></div></div></div>').join('');
+function update(){
+a=$('size').value/100;d=+$('dist').value;v=[800/d,800*a/d];
+$('so').textContent=a.toFixed(2)+' 倍';$('do').textContent=d.toLocaleString('en-US')+' 公里';
+$('size').setAttribute('aria-valuetext',$('so').textContent);$('dist').setAttribute('aria-valuetext',$('do').textContent);
+v.forEach((x,i)=>{$('v'+i).textContent=x.toFixed(2);$('b'+i).style.width=x/3.6*100+'%'});
+$('note').textContent=a===1?'現在兩颱一樣快，旋轉中心就在正中間。':'現在旋轉中心靠近 '+(a>1?'A，B':'B，A')+' 繞的圈較大，移動較快。';draw()}
+function play(){ $('play').textContent=running?'Ⅱ　暫停':'▶　播放';document.querySelector('.dot').style.background=running?colors[0]:'#adc0d0'}
+$('play').onclick=()=>{running=!running;play()};$('reset').onclick=()=>{$('size').value=150;$('dist').value=800;theta=.31;time=0;update()};
+$('size').oninput=$('dist').oninput=update;
+function cloud(col){
+let img=document.createElement('canvas');img.width=img.height=360;let ctx=img.getContext('2d');ctx.translate(180,180);
+let rand=()=>Math.random(),halo=ctx.createRadialGradient(0,0,8,0,0,166);halo.addColorStop(0,col+'df');halo.addColorStop(.45,col+'77');halo.addColorStop(1,col+'00');ctx.fillStyle=halo;ctx.fillRect(-180,-180,360,360);
+for(let i=0;i<4300;i++){
+let t=rand(),r=21+130*t,ang=i%4*tau/4+4.7*t+(rand()+rand()-1)*(.35+.9*(1-t)),x=r*Math.cos(ang),y=r*Math.sin(ang),s=3+rand()*14;
+ctx.globalAlpha=(1-t)*.22;ctx.fillStyle=i%3?'#ffffff':col;ctx.beginPath();ctx.arc(x,y,s,0,tau);ctx.fill()}
+ctx.globalAlpha=1;ctx.fillStyle='#112f46';ctx.beginPath();ctx.arc(0,0,14,0,tau);ctx.fill();return img}
+const clouds=colors.map(cloud);
+function path(x,y,r,start=0,end=tau){g.beginPath();g.arc(x,y,r,start,end);g.stroke()}
+function draw(){
+if(!w)return;
+g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.strokeStyle='#abdbff12';g.lineWidth=1;
+for(let i=-Math.ceil(w/80);i<=Math.ceil(w/80);i++){g.beginPath();g.moveTo(i*40,-h/2);g.lineTo(i*40,h/2);g.stroke()}
+for(let j=-Math.ceil(h/80);j<=Math.ceil(h/80);j++){g.beginPath();g.moveTo(-w/2,j*40);g.lineTo(w/2,j*40);g.stroke()}
+let scale=Math.min(w,h,440)/400;g.scale(scale,scale);
+let gap=d*.18,R=[gap/(1+a),gap*a/(1+a)];
+g.setLineDash([4,6]);g.strokeStyle='#afd6ef66';R.forEach(r=>path(0,0,r));g.setLineDash([]);
+g.save();g.rotate(-theta);g.beginPath();g.moveTo(-R[0],0);g.lineTo(R[1],0);g.stroke();g.restore();
+R.forEach((r,i)=>{
+let t=(1-i)*Math.PI-theta,x=r*Math.cos(t),y=r*Math.sin(t),s=33*(i?1:a),col=colors[i];
+g.strokeStyle=col;g.lineWidth=3;
+for(let k=0;k<42;k++){g.globalAlpha=.8*(1-k/42);path(0,0,r,t+k*.035,t+(k+1)*.035)}g.globalAlpha=1;
+g.save();g.translate(x,y);g.rotate(-time*.65+i);g.drawImage(clouds[i],-s,-s,s*2,s*2);g.restore();
+g.save();g.translate(x,y);g.rotate(t-Math.PI/2);let L=v[i]*32;
+g.lineWidth=3;g.shadowColor='#06192a';g.shadowBlur=4;g.beginPath();g.moveTo(s*.68,0);g.lineTo(s*.68+L,0);g.stroke();g.fillStyle=col;g.translate(s*.68+L,0);g.beginPath();g.moveTo(6,0);g.lineTo(-4,-6);g.lineTo(-4,6);g.fill();g.restore();
+let offset=Math.min(s*.82+11,184-r);g.fillStyle=col;g.beginPath();let X=x+offset*Math.cos(t),Y=y+offset*Math.sin(t);g.arc(X,Y,13,0,tau);g.fill();g.fillStyle='#0c243b';g.font='bold 17px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('AB'[i],X,Y+1)});
+g.strokeStyle='white';g.lineWidth=1.7;path(0,0,6);g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.moveTo(0,-10);g.lineTo(0,10);g.stroke();g.restore()}
+new ResizeObserver(()=>{w=c.clientWidth;h=c.clientHeight;let p=Math.min(devicePixelRatio,2);c.width=w*p;c.height=h*p;g.setTransform(p,0,0,p,0,0);draw()}).observe(c);
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(running){time+=dt;theta+=dt*24*(v[0]+v[1])/(d*.18);draw()}requestAnimationFrame(frame)}
+play();update();requestAnimationFrame(frame);
+const data=[
+['在北半球，這兩個颱風繞著共同中心往哪個方向移動？',['順時針','逆時針','沿直線相互靠近'],1,'看右側的颱風，當它在正右方時，箭頭朝上，代表逆時針繞行。'],
+['固定大小，把距離從 800 公里拉近到 400 公里，移速指數會怎麼變？',['兩者都變成 2 倍','兩者都減半','只有 A 變快'],0,'模型中移速與距離成反比。距離減半，兩個中心的移速都加倍。'],
+['把 A 調成 B 的 1.5 倍。哪個颱風中心移動得比較快？',['A 比較快','兩者一樣快','B 比較快'],2,'模型中 A 的環流量較大，旋轉中心偏向 A。B 在相同時間繞過更長的路，所以移動較快。']];
+let answers;
+function score(){let n=answers.filter(x=>x===true).length,m=answers.filter(x=>x!==null).length;$('score').textContent='答對 '+n+' / 3　已答 '+m+' 題';$('result').textContent=n===3?'全對！你已經掌握雙颱互繞的規律。':m===3?'回到上方做一次實驗，再試試答錯的題目。':''}
+function quiz(){answers=[null,null,null];$('qs').replaceChildren();data.forEach(([q,opts,key,why],i)=>{
+let box=document.createElement('article');box.className='card';box.innerHTML='<b>第 0'+(i+1)+' 題</b><h3>'+q+'</h3>';let feedback=document.createElement('p');feedback.setAttribute('role','status');
+opts.forEach((txt,j)=>{let btn=document.createElement('button');btn.textContent='ABC'[j]+'　'+txt;btn.onclick=()=>{
+box.querySelectorAll('button').forEach(el=>{el.className='';el.setAttribute('aria-pressed','false')});let ok=answers[i]=j===key;btn.className=ok?'ok':'bad';btn.setAttribute('aria-pressed','true');feedback.textContent=(ok?'✓ 答對了！':'再試一次。')+why;score()};box.append(btn)});box.append(feedback);$('qs').append(box)});score()}
+$('retry').onclick=quiz;quiz();
+</script></html>
